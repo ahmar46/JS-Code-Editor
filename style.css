@@ -27,6 +27,7 @@
     display: flex;
     flex-direction: column;
     height: 100vh;
+    height: 100dvh;
   }
 
   /* HEADER */
@@ -41,6 +42,7 @@
     flex-shrink: 0;
     position: relative;
     z-index: 10;
+    gap: 8px;
   }
 
   .logo {
@@ -48,6 +50,7 @@
     align-items: center;
     gap: 10px;
     text-decoration: none;
+    flex-shrink: 0;
   }
 
   .logo-icon {
@@ -80,6 +83,8 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex: 1;
+    justify-content: center;
   }
 
   .examples-select {
@@ -93,6 +98,8 @@
     cursor: pointer;
     outline: none;
     transition: border-color 0.2s;
+    max-width: 180px;
+    width: 100%;
   }
   .examples-select:hover { border-color: var(--accent); }
   .examples-select option { background: var(--bg2); }
@@ -101,6 +108,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
+    flex-shrink: 0;
   }
 
   .btn {
@@ -116,6 +124,8 @@
     border: none;
     transition: all 0.15s;
     letter-spacing: 0.3px;
+    white-space: nowrap;
+    min-height: 34px;
   }
 
   .btn-run {
@@ -151,12 +161,18 @@
     border-radius: 3px;
   }
 
+  /* MOBILE TABS — hidden by default on desktop */
+  .mobile-tabs {
+    display: none;
+  }
+
   /* MAIN LAYOUT */
   .workspace {
     flex: 1;
     display: flex;
     overflow: hidden;
     position: relative;
+    min-height: 0;
   }
 
   /* EDITOR PANEL */
@@ -203,6 +219,7 @@
     flex: 1;
     overflow: auto;
     background: var(--bg);
+    min-height: 0;
   }
 
   .editor-wrap .CodeMirror {
@@ -234,6 +251,7 @@
     padding: 12px;
     font-size: 13px;
     line-height: 1.6;
+    min-height: 0;
   }
 
   .output-body::-webkit-scrollbar { width: 4px; }
@@ -402,3 +420,198 @@
   .editor-wrap::-webkit-scrollbar { width: 4px; }
   .editor-wrap::-webkit-scrollbar-track { background: transparent; }
   .editor-wrap::-webkit-scrollbar-thumb { background: var(--border); }
+
+
+  /* ============================================================
+     TABLET  (≤ 1024px)
+     ============================================================ */
+  @media (max-width: 1024px) {
+    .examples-select {
+      max-width: 140px;
+      font-size: 11px;
+    }
+
+    .btn-label {
+      display: none;
+    }
+
+    .btn {
+      padding: 7px 10px;
+    }
+
+    .run-shortcut {
+      display: none;
+    }
+
+    .output-panel {
+      width: 45%;
+      min-width: 220px;
+    }
+
+    .shortcut-hint {
+      display: none;
+    }
+  }
+
+
+  /* ============================================================
+     MOBILE  (≤ 768px)
+     Side-by-side → stacked, one panel at a time via tabs
+     ============================================================ */
+  @media (max-width: 768px) {
+
+    /* Header */
+    header {
+      padding: 0 12px;
+      height: 48px;
+      gap: 6px;
+    }
+
+    .logo-text {
+      font-size: 15px;
+    }
+
+    .logo-icon {
+      width: 28px;
+      height: 28px;
+      font-size: 12px;
+    }
+
+    .header-center {
+      flex: 1;
+    }
+
+    .examples-select {
+      max-width: 100%;
+      font-size: 11px;
+      padding: 5px 8px;
+    }
+
+    .btn-clear,
+    .btn-share {
+      display: none;
+    }
+
+    .btn-run {
+      padding: 7px 12px;
+      font-size: 12px;
+    }
+
+    /* Show mobile tab bar */
+    .mobile-tabs {
+      display: flex;
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mobile-tab {
+      flex: 1;
+      padding: 10px 0;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: var(--muted);
+      font-family: 'Space Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .mobile-tab.active {
+      color: var(--accent);
+      border-bottom-color: var(--accent);
+    }
+
+    /* Stack workspace vertically */
+    .workspace {
+      flex-direction: column;
+    }
+
+    /* Each panel takes full width/height but is hidden unless active */
+    .editor-panel,
+    .output-panel {
+      width: 100% !important;
+      min-width: 0 !important;
+      flex: 1;
+      border-right: none;
+      border-bottom: none;
+    }
+
+    /* Hidden panel state */
+    .editor-panel.panel-hidden,
+    .output-panel.panel-hidden {
+      display: none;
+    }
+
+    /* Hide the drag resizer on mobile */
+    .resizer {
+      display: none;
+    }
+
+    /* Slightly bigger editor font on mobile for readability */
+    .editor-wrap .CodeMirror {
+      font-size: 13px;
+    }
+
+    /* Status bar compact */
+    .status-bar {
+      padding: 4px 12px;
+      font-size: 10px;
+    }
+
+    .shortcut-hint {
+      display: none;
+    }
+
+    /* Dot-row hidden on mobile to save space */
+    .dot-row {
+      display: none;
+    }
+
+    .panel-header {
+      padding: 6px 12px;
+    }
+
+    /* Output font size */
+    .output-body {
+      font-size: 12px;
+      padding: 10px;
+    }
+
+    .log-line {
+      font-size: 11.5px;
+    }
+
+    /* Toast higher up on mobile to clear browser chrome */
+    .toast {
+      bottom: 70px;
+    }
+  }
+
+
+  /* ============================================================
+     SMALL MOBILE  (≤ 400px)
+     ============================================================ */
+  @media (max-width: 400px) {
+    .logo-text {
+      font-size: 13px;
+    }
+
+    .examples-select {
+      font-size: 10px;
+      padding: 4px 6px;
+    }
+
+    .editor-wrap .CodeMirror {
+      font-size: 12px;
+    }
+
+    .log-line {
+      font-size: 11px;
+      gap: 6px;
+    }
+  }

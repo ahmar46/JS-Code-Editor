@@ -137,7 +137,7 @@ rollWithFate(6)
   regex: `// Regex 🔍
 const text = "Contact us at hello@jsislove.dev or support@jsislove.dev for help!";
 
-const emailRegex = /[\\w.-]+@[\\w.-]+\\.\\w+/g;
+const emailRegex = /[\w.-]+@[\w.-]+\.\w+/g;
 const emails = text.match(emailRegex);
 console.log("Emails found:", emails);
 
@@ -146,14 +146,14 @@ const snake = camelCase.replace(/([A-Z])/g, "_$1").toLowerCase();
 console.log("camelCase to snake_case:", snake);
 
 const date = "Today is 2025-12-25 and tomorrow is 2025-12-26";
-const dateRegex = /(\\d{4})-(\\d{2})-(\\d{2})/g;
+const dateRegex = /(\d{4})-(\d{2})-(\d{2})/g;
 let match;
 while ((match = dateRegex.exec(date)) !== null) {
   console.log(\`Date: \${match[1]}/\${match[2]}/\${match[3]}\`);
 }
 
 const phone = "555-867-5309";
-const cleaned = phone.replace(/[^\\d]/g, "");
+const cleaned = phone.replace(/[^\d]/g, "");
 console.log("Cleaned phone:", cleaned);`,
 
   destructure: `// Destructuring 📦
@@ -204,7 +204,7 @@ const emojis = ["🔥", "✨", "💜", "🚀", "⚡"];
 emojis.forEach((e, i) => console.log(\`\${i + 1}. \${e}\`));
 `;
 
-// Init CodeMirror
+// ── Init CodeMirror ──
 const cm = CodeMirror.fromTextArea(document.getElementById('editor'), {
   mode: 'javascript',
   theme: 'dracula',
@@ -215,7 +215,7 @@ const cm = CodeMirror.fromTextArea(document.getElementById('editor'), {
   indentUnit: 2,
   tabSize: 2,
   indentWithTabs: false,
-  lineWrapping: false,
+  lineWrapping: true,
   extraKeys: {
     'Ctrl-Enter': runCode,
     'Cmd-Enter': runCode,
@@ -228,7 +228,7 @@ cm.setValue(DEFAULT_CODE);
 cm.on('change', updateCharCount);
 updateCharCount();
 
-// Make editor fill height
+// ── Make editor fill height ──
 function resizeEditor() {
   const wrap = document.getElementById('editorWrap');
   cm.setSize('100%', wrap.clientHeight + 'px');
@@ -236,7 +236,50 @@ function resizeEditor() {
 window.addEventListener('resize', resizeEditor);
 setTimeout(resizeEditor, 100);
 
-// Examples
+// ── Mobile tab switching ──
+const isMobile = () => window.innerWidth <= 768;
+let activeTab = 'editor';
+
+function switchTab(tab) {
+  activeTab = tab;
+  const editorPanel = document.getElementById('editorPanel');
+  const outputPanel = document.getElementById('outputPanel');
+  const tabEditor   = document.getElementById('tabEditor');
+  const tabOutput   = document.getElementById('tabOutput');
+
+  if (tab === 'editor') {
+    editorPanel.classList.remove('panel-hidden');
+    outputPanel.classList.add('panel-hidden');
+    tabEditor.classList.add('active');
+    tabOutput.classList.remove('active');
+    setTimeout(resizeEditor, 50);
+  } else {
+    outputPanel.classList.remove('panel-hidden');
+    editorPanel.classList.add('panel-hidden');
+    tabOutput.classList.add('active');
+    tabEditor.classList.remove('active');
+  }
+}
+
+document.getElementById('tabEditor').addEventListener('click', () => switchTab('editor'));
+document.getElementById('tabOutput').addEventListener('click', () => switchTab('output'));
+
+// Re-apply correct panel visibility on resize (desktop ↔ mobile transition)
+window.addEventListener('resize', () => {
+  const editorPanel = document.getElementById('editorPanel');
+  const outputPanel = document.getElementById('outputPanel');
+  if (!isMobile()) {
+    // Restore both panels on desktop
+    editorPanel.classList.remove('panel-hidden');
+    outputPanel.classList.remove('panel-hidden');
+  } else {
+    // Re-apply tab state on mobile
+    switchTab(activeTab);
+  }
+  resizeEditor();
+});
+
+// ── Examples dropdown ──
 document.getElementById('examplesSelect').addEventListener('change', function() {
   if (this.value && EXAMPLES[this.value]) {
     cm.setValue(EXAMPLES[this.value]);
@@ -246,8 +289,13 @@ document.getElementById('examplesSelect').addEventListener('change', function() 
   }
 });
 
-// Run button
-document.getElementById('runBtn').addEventListener('click', runCode);
+// ── Buttons ──
+document.getElementById('runBtn').addEventListener('click', () => {
+  runCode();
+  // On mobile, auto-switch to output after running
+  if (isMobile()) switchTab('output');
+});
+
 document.getElementById('clearBtn').addEventListener('click', () => {
   clearOutput();
   setStatus('ready', 'Cleared');
@@ -258,6 +306,7 @@ document.getElementById('shareBtn').addEventListener('click', () => {
   navigator.clipboard.writeText(cm.getValue()).then(() => showToast());
 });
 
+// ── Helpers ──
 function updateCharCount() {
   const len = cm.getValue().length;
   document.getElementById('charCount').textContent = len + ' chars';
@@ -383,8 +432,8 @@ function showToast() {
   setTimeout(() => t.classList.remove('show'), 2000);
 }
 
-// Resizable panels
-const resizer = document.getElementById('resizer');
+// ── Resizable panels (mouse — desktop) ──
+const resizer     = document.getElementById('resizer');
 const editorPanel = document.getElementById('editorPanel');
 const outputPanel = document.getElementById('outputPanel');
 let isResizing = false;
